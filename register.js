@@ -18,13 +18,18 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // ในระบบจริง คุณจะต้องส่งข้อมูลไปยังเซิร์ฟเวอร์เพื่อบันทึกข้อมูลสมาชิก
-        // ตัวอย่างการจำลองการสำเร็จ:
+        // เก็บข้อมูลผู้ใช้ใน LocalStorage
+        const user = { username, email, password };
+        localStorage.setItem('user', JSON.stringify(user));
+
+        // แสดงข้อความสำเร็จ
         registerMessage.textContent = 'สมัครสมาชิกสำเร็จ!';
         registerMessage.className = 'message success';
         registerForm.reset(); // ล้างแบบฟอร์ม
+
+        // หลัง 2 วินาที → ไปหน้า login.html
         setTimeout(() => {
-            window.location.href = 'login.html'; // พาไปยังหน้าเข้าสู่ระบบ
+            window.location.href = 'login.html';
         }, 2000);
     });
 });

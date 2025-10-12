@@ -7,51 +7,57 @@ document.addEventListener('DOMContentLoaded', () => {
     const cartTotalPriceElement = document.getElementById('cart-total-price');
     const cartItemCountElement = document.getElementById('cart-item-count');
 
-    let cart = [];
+    // โหลดตะกร้าจาก LocalStorage
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
 
-    // ฟังก์ชันอัปเดตจำนวนสินค้าในตะกร้าที่ไอคอน
     function updateCartItemCount() {
         cartItemCountElement.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
     }
 
-    // ฟังก์ชันแสดงตะกร้าสินค้า
     function openCart() {
         cartOverlay.style.display = 'flex';
         renderCartItems();
     }
 
-    // ฟังก์ชันซ่อนตะกร้าสินค้า
     function closeCart() {
         cartOverlay.style.display = 'none';
     }
 
-    // ฟังก์ชันเพิ่มสินค้าลงในตะกร้า
+    function saveCart() {
+        localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
     function addItemToCart(event) {
+        event.preventDefault();
+
         const productItem = event.target.closest('.product-item');
         const productId = productItem.dataset.productId;
         const productName = productItem.dataset.productName;
         const productPrice = parseFloat(productItem.dataset.productPrice);
+        const productImage = productItem.querySelector('img').src;
 
         const existingItem = cart.find(item => item.id === productId);
 
         if (existingItem) {
             existingItem.quantity++;
         } else {
-            cart.push({ id: productId, name: productName, price: productPrice, quantity: 1 });
+            cart.push({ id: productId, name: productName, price: productPrice, quantity: 1, image: productImage });
         }
 
+        saveCart();
         updateCartItemCount();
-        renderCartItems(); // อัปเดตการแสดงผลตะกร้าทุกครั้งที่มีการเปลี่ยนแปลง
+        renderCartItems();
+
+        alert(`เพิ่ม ${productName} ลงตะกร้าเรียบร้อย!`);
     }
 
-    // ฟังก์ชันลบสินค้าออกจากตะกร้า
     function removeItemFromCart(productId) {
         cart = cart.filter(item => item.id !== productId);
+        saveCart();
         updateCartItemCount();
         renderCartItems();
     }
 
-    // ฟังก์ชันเปลี่ยนจำนวนสินค้าในตะกร้า
     function changeItemQuantity(productId, newQuantity) {
         const item = cart.find(item => item.id === productId);
         if (item) {
@@ -59,19 +65,19 @@ document.addEventListener('DOMContentLoaded', () => {
             if (item.quantity <= 0) {
                 removeItemFromCart(productId);
             }
+            saveCart();
             updateCartItemCount();
             renderCartItems();
         }
     }
 
-    // ฟังก์ชันแสดงรายการสินค้าในตะกร้า
     function renderCartItems() {
         cartItemsContainer.innerHTML = '';
         let total = 0;
         cart.forEach(item => {
             const listItem = document.createElement('li');
             listItem.innerHTML = `
-                <img src="https://via.placeholder.com/50" alt="${item.name}" class="item-image">
+                <img src="${item.image}" alt="${item.name}" class="item-image">
                 <div class="item-details">
                     <div class="item-name">${item.name}</div>
                     <div class="item-price">฿${item.price.toFixed(2)}</div>
@@ -88,20 +94,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         cartTotalPriceElement.textContent = total.toFixed(2);
 
-        // เพิ่ม Event Listener ให้กับปุ่มเพิ่ม/ลดจำนวน และปุ่มลบ
         document.querySelectorAll('.quantity-btn').forEach(button => {
             button.addEventListener('click', (event) => {
                 const productId = event.target.dataset.id;
+                const item = cart.find(item => item.id === productId);
+                if (!item) return;
+
                 if (event.target.classList.contains('plus-btn')) {
-                    const item = cart.find(item => item.id === productId);
-                    if (item) {
-                        changeItemQuantity(productId, item.quantity + 1);
-                    }
+                    changeItemQuantity(productId, item.quantity + 1);
                 } else if (event.target.classList.contains('minus-btn')) {
-                    const item = cart.find(item => item.id === productId);
-                    if (item && item.quantity > 0) {
-                        changeItemQuantity(productId, item.quantity - 1);
-                    }
+                    changeItemQuantity(productId, item.quantity - 1);
                 } else if (event.target.classList.contains('remove-btn')) {
                     removeItemFromCart(productId);
                 }
@@ -109,15 +111,26 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // เพิ่ม Event Listener ให้กับปุ่ม "เพิ่มใส่ตะกร้า" ทุกปุ่ม
+    // bind ปุ่มทั้งหมด
     addToCartButtons.forEach(button => {
         button.addEventListener('click', addItemToCart);
     });
 
-    // เพิ่ม Event Listener สำหรับเปิดและปิดตะกร้าสินค้า
     openCartButton.addEventListener('click', openCart);
     closeCartButton.addEventListener('click', closeCart);
 
-    // อัปเดตจำนวนสินค้าเริ่มต้นที่ไอคอนตะกร้า
+    // อัปเดตตะกร้าเริ่มต้นเมื่อโหลดหน้า
     updateCartItemCount();
+    renderCartItems();
+});
+
+// ปุ่มเลือกอุปกรณ์ (ไปหน้ารายละเอียดสินค้า)
+document.querySelectorAll('.add-to-cart-btn1').forEach(button => {
+    button.addEventListener('click', (e) => {
+        e.preventDefault();
+        const productItem = e.target.closest('.product-item');
+        const productLink = productItem.querySelector('a').href;
+        alert('กรุณาเลือกอุปกรณ์');
+        window.location.href = productLink;
+    });
 });

@@ -92,18 +92,55 @@
       });
     });
 
-    document.querySelector('.btn-buy').addEventListener('click', () => {
-      if (!selectedColor) {
-        alert('กรุณาเลือกสีสินค้าก่อนสั่งซื้อ');
-        return;
-      }
-      window.location.href = "http://127.0.0.1:5500/buy/%E0%B8%B4buy.html";
-    });
+    const buyBtn = document.querySelector('.btn-buy');
+
+  buyBtn.addEventListener('click', (e) => {
+    // ป้องกัน default ถ้าอยู่ใน <form> หรือ <a>
+    e.preventDefault();
+
+    if (!selectedColor) {
+      alert('กรุณาเลือกสีสินค้าก่อนสั่งซื้อ');
+      return; // หยุด ไม่ไปหน้าอื่น
+    }
+
+  // ถ้าเลือกสีแล้ว ไปหน้า buy.html
+  window.location.href = "/buy/buy.html"; // ใช้ path relative
+});
+
 
     document.querySelector('.btn-cart').addEventListener('click', () => {
-      if (!selectedColor) {
-        alert('กรุณาเลือกสีสินค้าก่อนเพิ่มลงรถเข็น');
-        return;
-      }
-      alert('เพิ่มสินค้าเข้าสู่รถเข็น: ' + selectedColor);
-    });
+  if (!selectedColor) {
+    alert('กรุณาเลือกสีสินค้าก่อนเพิ่มลงรถเข็น');
+    return;
+  }
+
+  const product = {
+    id: 'K1' + selectedColor, // ใช้รหัสสินค้ารวมกับสีเพื่อไม่ให้ซ้ำกัน
+    name: document.querySelector('.product-title').textContent.trim(),
+    price: 129,
+    quantity: 1,
+    color: selectedColor,
+    image: document.getElementById('product-img').src
+  };
+
+  // โหลดตะกร้าจาก LocalStorage
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+  // เช็คว่ามีสินค้าเดิมหรือยัง
+  const existingItem = cart.find(item => item.id === product.id);
+  if (existingItem) {
+    existingItem.quantity += 1; // ถ้ามีแล้วเพิ่มจำนวน
+  } else {
+    cart.push(product); // ถ้ายังไม่มีให้เพิ่มใหม่
+  }
+
+  // บันทึกตะกร้ากลับลง LocalStorage
+  localStorage.setItem('cart', JSON.stringify(cart));
+
+  alert(`เพิ่มสินค้าเข้าสู่รถเข็นเรียบร้อย! (${selectedColor})`);
+
+  // Redirect ไปหน้า index.html
+  window.location.href = "/index.html";  // <-- ปรับ path ให้ตรงกับตำแหน่งจริงของ index.html ในโปรเจกต์
+});
+
+

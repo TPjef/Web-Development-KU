@@ -55,6 +55,32 @@
       window.location.href = "http://127.0.0.1:5500/buy5/%E0%B8%B4buy5.html";
     });
 
-    document.querySelector('.btn-cart').addEventListener('click', () => {
-      alert('เพิ่มสินค้าเข้าสู่รถเข็น');
-    });
+    // ปุ่มเพิ่มไปตะกร้า
+document.querySelector('.btn-cart').addEventListener('click', () => {
+  const product = {
+    id: 'K5', // เปลี่ยนเป็นรหัสสินค้าเฉพาะ
+    name: document.querySelector('.product-title').textContent.trim(),
+    price: 60, // ราคาสินค้า
+    quantity: 1,
+    image: document.getElementById('product-img').src
+  };
+
+  // โหลดตะกร้าจาก LocalStorage
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+  // ถ้ามีสินค้านี้แล้วเพิ่มจำนวน
+  const existingItem = cart.find(item => item.id === product.id);
+  if (existingItem) {
+    existingItem.quantity += 1;
+  } else {
+    cart.push(product);
+  }
+
+  // บันทึกตะกร้าใหม่ลง LocalStorage
+  localStorage.setItem('cart', JSON.stringify(cart));
+
+  alert('เพิ่มสินค้าเข้าสู่รถเข็นเรียบร้อย!');
+
+  // พาไปหน้า index.html
+  window.location.href = "/index.html";
+});
